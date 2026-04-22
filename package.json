@@ -1,0 +1,42 @@
+{
+  "name": "design-assistant",
+  "version": "0.1.0",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev:renderer": "cd renderer && npm run dev",
+    "dev:electron": "wait-on http://localhost:5173 && electron .",
+    "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:electron\"",
+    "build": "cd renderer && npm run build && cd .. && electron-builder",
+     "build:renderer": "cd renderer && npm run build"
+  },
+  "build": {
+    "appId": "com.coros.artyom",
+    "productName": "Artyom",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/dist/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Artyom"    }
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.0.0",
+    "screenshot-desktop": "^1.15.3",
+    "wait-on": "^7.0.0"
+  }
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    cursor: crosshair;
+    user-select: none;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  #selection {
+    position: fixed;
+    border: 2px solid #6c47ff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+    background: transparent;
+    display: none;
+  }
+
+  #size-label {
+    position: fixed;
+    font-size: 12px;
+    color: #fff;
+    background: #6c47ff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    pointer-events: none;
+    display: none;
+  }
+
+  #hint {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.8);
+    font-size: 16px;
+    font-family: -apple-system, sans-serif;
+    text-align: center;
+    pointer-events: none;
+    line-height: 2;
+  }
+
+  #hint small {
+    display: block;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+  }
+</style>
+</head>
+<body>
+
+<div id="overlay"></div>
+<div id="selection"></div>
+<div id="size-label"></div>
+<div id="hint">
+  Drag to select an area
+  <small>Release mouse to capture · Esc to cancel</small>
+</div>
+
+<script>
+  const sel = document.getElementById('selection')
+  const label = document.getElementById('size-label')
+  const hint = document.getElementById('hint')
+  const overlay = document.getElementById('overlay')
+
+  let startX = 0, startY = 0
+  let isDragging = false
+
+  function updateRect(x1, y1, x2, y2) {
+    const x = Math.min(x1, x2)
+    const y = Math.min(y1, y2)
+    const w = Math.abs(x2 - x1)
+    const h = Math.abs(y2 - y1)
+
+    sel.style.left   = x + 'px'
+    sel.style.top    = y + 'px'
+    sel.style.width  = w + 'px'
+    sel.style.height = h + 'px'
+
+    label.style.left = x + 'px'
+    label.style.top  = (y - 26) < 0 ? (y + h + 6) + 'px' : (y - 26) + 'px'
+    label.textContent = `${Math.round(w)} × ${Math.round(h)}`
+
+    return { x, y, w, h }
+  }
+
+  overlay.addEventListener('mousedown', e => {
+    isDragging = true
+    startX = e.clientX
+    startY = e.clientY
+
+    hint.style.display = 'none'
+    sel.style.display = 'block'
+    label.style.display = 'block'
+
+    updateRect(startX, startY, startX, startY)
+    e.preventDefault()
+  })
+
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return
+    updateRect(startX, startY, e.clientX, e.clientY)
+  })
+  window.addEventListener('mouseup', e => {
+  if (!isDragging) return
+  isDragging = false
+
+  const { x, y, w, h } = updateRect(startX, startY, e.clientX, e.clientY)
+
+  if (w < 10 || h < 10) {
+    window.screenshotBridge.cancel()
+    return
+  }
+
+  setTimeout(() => {
+    window.screenshotBridge.capture({ x, y, width: w, height: h })
+  }, 150)
+})
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') window.screenshotBridge.cancel()
+})
+</script>
+</body>
+</html>
