@@ -40,7 +40,7 @@ function chunkText(text) {
   return chunks;
 }
 
-function scoreChunk(chunk, query) {
+export function scoreChunk(chunk, query) {
   const stopWords = new Set([
     "the",
     "a",

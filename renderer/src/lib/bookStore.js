@@ -1,3 +1,5 @@
+import { scoreChunk } from './docFetcher'
+
 export function saveChunksForMode(modeId, chunks) {
   const key = `${modeId}_book_chunks`
   localStorage.setItem(key, JSON.stringify(chunks))

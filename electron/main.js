@@ -13,7 +13,7 @@ const PROJECTS_ROOT = path.join(app.getPath('userData'), 'projects')
 if (!fs.existsSync(PROJECTS_ROOT)) fs.mkdirSync(PROJECTS_ROOT, { recursive: true })
 
 // Create mode subdirectories
-;['design', 'business'].forEach(mode => {
+['design'].forEach(mode => {
   const dir = path.join(PROJECTS_ROOT, mode)
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
 })
